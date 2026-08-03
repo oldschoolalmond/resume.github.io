@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lizaveta Muracheva - Technical Support Specialist Resume</title>
+
+  <!-- Physics Engine (Matter.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #111317;
+      --card-bg: #1a1d24;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-green: #d2ff00;
+      --accent-purple: #7a60ee;
+      --accent-pink: #ff007f;
+      --accent-cyan: #00f2fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 50px 20px;
+      line-height: 1.5;
+      position: relative;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Fullscreen Physics Canvas Background */
+    #physics-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Main Resume Container with Gradient Border */
+    .resume-container {
+      width: 100%;
+      max-width: 920px;
+      background-color: var(--bg-color);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      position: relative;
+      padding: 45px 40px;
+      border-radius: 24px;
+      z-index: 10;
+      
+      border: 2px solid transparent;
+      background-image: linear-gradient(var(--bg-color), var(--bg-color)), 
+                        linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-green) 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8),
+                  -10px -10px 30px rgba(122, 96, 238, 0.15),
+                  10px 10px 30px rgba(210, 255, 0, 0.15);
+    }
+
+    /* Left Column */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* Right Column */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    /* Header */
+    .header-name {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-bottom: 25px;
+    }
+
+    /* Photo Container & Image (Optimized for Vertical Portrait) */
+    .profile-photo-container {
+      width: 100%;
+      height: 380px;
+      background-color: var(--card-bg);
+      border-radius: 20px 20px 100px 20px;
+      overflow: hidden;
+    }
+
+    .profile-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    /* Section Styles */
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-bottom: 15px;
+    }
+
+    .about-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: justify;
+    }
+
+    /* Education & Contact Cards */
+    .info-block {
+      margin-bottom: 20px;
+    }
+
+    .info-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .info-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .info-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      background-color: var(--accent-purple);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Work Experience */
+    .job-card {
+      margin-bottom: 25px;
+    }
+
+    .job-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .company-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .badge-date {
+      background-color: var(--accent-purple);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 12px;
+    }
+
+    .job-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent-green);
+      margin-bottom: 8px;
+    }
+
+    .job-bullets {
+      list-style-type: disc;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .job-bullets li {
+      margin-bottom: 6px;
+    }
+
+    .skills-tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .skill-tag {
+      background: var(--card-bg);
+      border: 1px solid #2e3440;
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    /* Clean styling for PDF Print */
+    @media print {
+      body {
+        background-color: #111317 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 0;
+      }
+      #physics-canvas {
+        display: none !important;
+      }
+      .resume-container {
+        max-width: 100%;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND PHYSICS CANVAS -->
+  <canvas id="physics-canvas"></canvas>
+
+  <!-- MAIN RESUME CONTAINER -->
+  <div class="resume-container" id="resumeBox">
+    
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+      <div>
+        <h1 class="header-name">Lizaveta<br>Muracheva</h1>
+        <div class="header-title">Technical Support Specialist</div>
+      </div>
+
+      <!-- Photo Block -->
+      <div class="profile-photo-container">
+        <img src="photoYA.jpg" alt="ME" class="profile-photo">
+      </div>
+
+      <div>
+        <h2 class="section-title">Work Experience</h2>
+
+        <div class="job-card">
+          <div class="job-header">
+            <span class="company-name">NDA COMPANY</span>
+            <span class="badge-date">2025 – 2026</span>
+          </div>
+          <div class="job-title">Technical Operations Manager</div>
+          <ul class="job-bullets">
+            <li>Technical configuration and setup of Telegram bots, landing pages, and automated workflows.</li>
+            <li>Monitored operational KPIs and conversion funnels (Lead &rarr; Registration &rarr; FTD &rarr; RD).</li>
+            <li>Managed issue tracking, quality control, and operational support.</li>
+            <li>Onboarded and assisted technical team members.</li>
+          </ul>
+        </div>
+
+        <div class="job-card">
+          <div class="job-header">
+            <span class="company-name">YANDEX DELIVERY</span>
+            <span class="badge-date">2024 – 2026</span>
+          </div>
+          <div class="job-title">B2B Technical Support Team Lead</div>
+          <ul class="job-bullets">
+            <li>Handled complex customer inquiries and provided operational B2B support.</li>
+            <li>Worked with basic API requests to diagnose technical integration issues and responses.</li>
+            <li>Escalated complex technical cases and bugs directly to the development/technical team.</li>
+            <li>Maintained and updated internal technical documentation, knowledge base, and guides.</li>
+            <li>Co-developed ML support bot scenarios and monitored SLA/CSAT team performance.</li>
+          </ul>
+        </div>
+
+        <div class="job-card">
+          <div class="job-header">
+            <span class="company-name">YANDEX DELIVERY</span>
+            <span class="badge-date">2023 – 2024</span>
+          </div>
+          <div class="job-title">B2B Technical Support Specialist</div>
+          <ul class="job-bullets">
+            <li>Provided direct support to B2B clients, assisting with order placement and troubleshooting.</li>
+            <li>Diagnosed service disruptions and assisted clients with platform navigation.</li>
+            <li>Maintained high response speed and CSAT scores.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+      <div>
+        <h2 class="section-title">About Me</h2>
+        <p class="about-text">
+          Technical Support Specialist with over 4 years of experience in B2B support and operational workflows. Experienced in processing customer inquiries, handling basic API diagnostics, maintaining technical documentation, and escalating complex issues to development teams. Familiar with HTML, CSS, Jira Service Desk, SLA/CSAT monitoring, and ML-bot scenarios.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="section-title">Education</h2>
+        <div class="info-block">
+          <div class="info-date">2018 – 2022</div>
+          <div class="info-heading">BELARUSIAN NATIONAL TECHNICAL UNIVERSITY</div>
+          <div class="info-sub">Bachelor Degree of Economics and Enterprise Management</div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Contact</h2>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <div class="icon-box">TG</div>
+            <span>@yemlis</span>
+          </li>
+          <li class="contact-item">
+            <div class="icon-box">MAIL</div>
+            <span>helende2011@gmail.com</span>
+          </li>
+          <li class="contact-item">
+            <div class="icon-box">LOC</div>
+            <span>Minsk, Belarus (Remote)</span>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="section-title">Skills</h2>
+        <div class="skills-tag-container">
+          <span class="skill-tag">API Integration & Debugging</span>
+          <span class="skill-tag">Technical Documentation</span>
+          <span class="skill-tag">Issue Escalation (Dev/QA)</span>
+          <span class="skill-tag">HTML / CSS</span>
+          <span class="skill-tag">Jira Service Desk</span>
+          <span class="skill-tag">Customer Support</span>
+          <span class="skill-tag">SLA / CSAT Control</span>
+          <span class="skill-tag">ML & Telegram Bots</span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Languages</h2>
+        <div class="skills-tag-container">
+          <span class="skill-tag">English B1</span>
+          <span class="skill-tag">Russian Native</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Physics Engine Script -->
+  <script>
+    window.addEventListener('load', () => {
+      const { Engine, World, Bodies, Body, Events } = Matter;
+
+      const canvas = document.getElementById('physics-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // 1. Physics Engine with downward gravity
+      const engine = Engine.create();
+      engine.world.gravity.y = 0.8; 
+      engine.world.gravity.x = 0;
+
+      // Color Palette
+      const colors = ['#7a60ee', '#d2ff00', '#ff007f', '#00f2fe', '#ffffff'];
+
+      let shapeBodies = [];
+      let walls = [];
+      let resumeObstacle = null;
+
+      // Mouse position tracking
+      let mousePos = { x: -1000, y: -1000 };
+      window.addEventListener('mousemove', (e) => {
+        mousePos.x = e.clientX;
+        mousePos.y = e.clientY;
+      });
+
+      // 2. Setup Screen & Resume Card Boundaries
+      function updateBoundaries() {
+        walls.forEach(w => World.remove(engine.world, w));
+        if (resumeObstacle) World.remove(engine.world, resumeObstacle);
+        walls = [];
+
+        const thickness = 100;
+        
+        const ground = Bodies.rectangle(width / 2, height + thickness / 2, width * 2, thickness, { isStatic: true, restitution: 0.5 });
+        const ceiling = Bodies.rectangle(width / 2, -thickness / 2, width * 2, thickness, { isStatic: true, restitution: 0.5 });
+        const leftWall = Bodies.rectangle(-thickness / 2, height / 2, thickness, height * 2, { isStatic: true, restitution: 0.5 });
+        const rightWall = Bodies.rectangle(width + thickness / 2, height / 2, thickness, height * 2, { isStatic: true, restitution: 0.5 });
+
+        walls.push(ground, ceiling, leftWall, rightWall);
+
+        const resumeElem = document.getElementById('resumeBox');
+        const rect = resumeElem.getBoundingClientRect();
+        
+        resumeObstacle = Bodies.rectangle(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          rect.width + 10,
+          rect.height + 10,
+          { isStatic: true, restitution: 0.6, chamfer: { radius: 24 } }
+        );
+
+        World.add(engine.world, [...walls, resumeObstacle]);
+      }
+
+      // Helper to generate shapes
+      function createSingleShape(spawnX, spawnY, shapeType, colorIndex) {
+        const color = colors[colorIndex % colors.length];
+        let body = null;
+        let renderDetails = { color, type: shapeType };
+
+        if (shapeType === 0) {
+          // Pill shape
+          const w = 70 + Math.random() * 50;
+          const h = 30 + Math.random() * 15;
+          body = Bodies.rectangle(spawnX, spawnY, w, h, {
+            chamfer: { radius: h / 2 },
+            restitution: 0.6,
+            friction: 0.1,
+            frictionAir: 0.015
+          });
+          renderDetails.w = w;
+          renderDetails.h = h;
+        } else if (shapeType === 1) {
+          // Circle
+          const r = 24 + Math.random() * 24;
+          body = Bodies.circle(spawnX, spawnY, r, {
+            restitution: 0.65,
+            friction: 0.1,
+            frictionAir: 0.015
+          });
+          renderDetails.r = r;
+        } else if (shapeType === 2) {
+          // Polygon
+          const r = 26 + Math.random() * 22;
+          const sides = Math.random() > 0.5 ? 3 : 6;
+          body = Bodies.polygon(spawnX, spawnY, sides, r, {
+            chamfer: { radius: 6 },
+            restitution: 0.55,
+            friction: 0.1,
+            frictionAir: 0.015
+          });
+          renderDetails.r = r;
+          renderDetails.sides = sides;
+        } else if (shapeType === 3) {
+          // Hollow Ring
+          const r = 26 + Math.random() * 24;
+          body = Bodies.circle(spawnX, spawnY, r, {
+            restitution: 0.65,
+            friction: 0.1,
+            frictionAir: 0.015
+          });
+          renderDetails.r = r;
+          renderDetails.isRing = true;
+        }
+
+        body.customRender = renderDetails;
+        return body;
+      }
+
+      // 3. Spawn Shapes resting on the bottom floor
+      function createShapes() {
+        const resumeElem = document.getElementById('resumeBox');
+        const rect = resumeElem.getBoundingClientRect();
+
+        const leftZoneWidth = Math.max(rect.left - 40, 90);
+        const rightZoneStart = rect.right + 40;
+        const rightZoneWidth = Math.max(width - rightZoneStart - 40, 90);
+
+        const shapesPerSide = 15;
+
+        for (let i = 0; i < shapesPerSide; i++) {
+          const shapeType = i % 4;
+
+          // Left shapes lying at bottom
+          const leftX = Math.random() * (leftZoneWidth - 30) + 15;
+          const leftY = height - 40 - (i * 18) - Math.random() * 15;
+          const leftBody = createSingleShape(leftX, leftY, shapeType, i);
+          shapeBodies.push(leftBody);
+
+          // Right shapes lying at bottom
+          const rightX = rightZoneStart + Math.random() * (rightZoneWidth - 30) + 15;
+          const rightY = height - 40 - (i * 18) - Math.random() * 15;
+          const rightBody = createSingleShape(rightX, rightY, shapeType, i + 3);
+          shapeBodies.push(rightBody);
+        }
+
+        World.add(engine.world, shapeBodies);
+      }
+
+      // 4. Close-Range Push Effect
+      Events.on(engine, 'beforeUpdate', () => {
+        const repulsionRadius = 80;
+
+        shapeBodies.forEach(body => {
+          const dx = body.position.x - mousePos.x;
+          const dy = body.position.y - mousePos.y;
+          const distance = Math.hypot(dx, dy);
+
+          if (distance < repulsionRadius && distance > 0) {
+            const forceMagnitude = (1 - distance / repulsionRadius) * 0.07;
+            
+            const force = {
+              x: (dx / distance) * forceMagnitude,
+              y: (dy / distance) * forceMagnitude - 0.01
+            };
+
+            Body.applyForce(body, body.position, force);
+            Body.setAngularVelocity(body, body.angularVelocity + (dx > 0 ? 0.025 : -0.025));
+          }
+        });
+      });
+
+      updateBoundaries();
+      createShapes();
+
+      // Window resize adaptation
+      window.addEventListener('resize', () => {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        updateBoundaries();
+      });
+
+      // 5. Canvas Render Loop
+      (function render() {
+        Engine.update(engine, 1000 / 60);
+
+        ctx.clearRect(0, 0, width, height);
+
+        shapeBodies.forEach(body => {
+          const { x, y } = body.position;
+          const angle = body.angle;
+          const details = body.customRender;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+
+          ctx.fillStyle = details.color;
+          ctx.strokeStyle = details.color;
+          ctx.lineWidth = 3;
+
+          ctx.shadowColor = details.color;
+          ctx.shadowBlur = 12;
+
+          if (details.type === 0) {
+            // Pill
+            const w = details.w;
+            const h = details.h;
+            const r = h / 2;
+            ctx.beginPath();
+            ctx.roundRect(-w/2, -h/2, w, h, r);
+            ctx.fill();
+          } else if (details.type === 1) {
+            // Circle
+            ctx.beginPath();
+            ctx.arc(0, 0, details.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (details.type === 2) {
+            // Polygon
+            const vertices = body.vertices;
+            ctx.beginPath();
+            ctx.moveTo(vertices[0].x - x, vertices[0].y - y);
+            for (let j = 1; j < vertices.length; j++) {
+              ctx.lineTo(vertices[j].x - x, vertices[j].y - y);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else if (details.type === 3) {
+            // Ring
+            ctx.beginPath();
+            ctx.arc(0, 0, details.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        });
+
+        requestAnimationFrame(render);
+      })();
+    });
+  </script>
+
+</body>
+</html>
